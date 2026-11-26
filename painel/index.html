@@ -1,0 +1,463 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Painel — Natural do Russo</title>
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=DM+Sans:wght@400;500;700&family=Space+Mono&display=swap" rel="stylesheet">
+<style>
+  :root{ --green:#1B3A2B; --green-mid:#2C5541; --cream:#FBF6EC; --paper:#FFFDF8; --citrus:#FF8C3B; --pink:#E8467A; --lime:#C9E265; --ink:#17281F; --ink-soft:#4A5C51; --line:rgba(27,58,43,0.14); }
+  *{box-sizing:border-box;}
+  body{margin:0;font-family:'DM Sans',sans-serif;background:var(--cream);color:var(--ink);}
+  h1,h2,h3{font-family:'Baloo 2',sans-serif;margin:0;}
+  .mono{font-family:'Space Mono',monospace;}
+  button{cursor:pointer;font-family:inherit;}
+  input,select,textarea{font-family:inherit;font-size:0.94rem;padding:10px 12px;border-radius:9px;border:1.5px solid var(--line);width:100%;background:var(--paper);}
+  label{font-size:0.8rem;font-weight:700;color:var(--green);margin-bottom:4px;display:block;}
+  .field{margin-bottom:12px;}
+  .btn{padding:11px 20px;border-radius:100px;border:none;font-weight:700;font-family:'Baloo 2',sans-serif;}
+  .btn-primary{background:var(--citrus);color:var(--green);}
+  .btn-dark{background:var(--green);color:var(--cream);}
+  .btn-danger{background:transparent;border:1.5px solid #E8467A;color:#E8467A;}
+  .btn-ghost{background:transparent;border:1.5px solid var(--line);color:var(--green);}
+  .btn-small{padding:7px 14px;font-size:0.82rem;}
+  .hidden{display:none!important;}
+
+  /* login */
+  #loginScreen{min-height:100vh;display:flex;align-items:center;justify-content:center;}
+  .login-box{background:var(--paper);border-radius:20px;padding:36px;width:min(360px,90vw);border:1px solid var(--line);}
+  .login-box h1{font-size:1.4rem;color:var(--green);margin-bottom:20px;}
+
+  /* layout */
+  #appScreen{display:none;}
+  #appScreen.active{display:flex;min-height:100vh;}
+  .sidebar{width:220px;flex-shrink:0;background:var(--green);color:var(--cream);padding:22px 14px;display:flex;flex-direction:column;gap:4px;}
+  .sidebar h2{font-size:1.05rem;padding:0 10px 18px;}
+  .nav-item{padding:11px 14px;border-radius:12px;color:rgba(251,246,236,0.75);text-decoration:none;font-weight:600;font-size:0.92rem;cursor:pointer;display:flex;align-items:center;gap:10px;background:none;border:none;text-align:left;}
+  .nav-item:hover{background:rgba(255,255,255,0.06);}
+  .nav-item.active{background:rgba(255,255,255,0.12);color:var(--cream);}
+  .sidebar .logout{margin-top:auto;color:rgba(251,246,236,0.55);}
+  main{flex:1;padding:32px 36px;max-width:1100px;}
+  .page{display:none;}
+  .page.active{display:block;}
+  .page-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:24px;flex-wrap:wrap;gap:12px;}
+  .page-head h1{font-size:1.5rem;color:var(--green);}
+
+  /* dashboard */
+  .stat-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:14px;margin-bottom:30px;}
+  .stat-card{background:var(--paper);border:1px solid var(--line);border-radius:16px;padding:18px 20px;}
+  .stat-card span{display:block;font-size:0.78rem;color:var(--ink-soft);margin-bottom:6px;}
+  .stat-card b{font-size:1.6rem;color:var(--green);font-family:'Baloo 2',sans-serif;}
+
+  /* pedidos */
+  .order-card{background:var(--paper);border:1px solid var(--line);border-radius:16px;padding:16px 18px;margin-bottom:12px;}
+  .order-top{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;flex-wrap:wrap;}
+  .order-top b{color:var(--green);}
+  .order-items{font-size:0.85rem;color:var(--ink-soft);margin:8px 0;}
+  .status-pill{font-size:0.75rem;font-weight:700;padding:4px 11px;border-radius:100px;background:var(--lime);color:var(--green);}
+  .status-select{width:auto;padding:7px 10px;font-size:0.82rem;}
+  .new-order-flash{animation:flash 1.4s ease 2;}
+  @keyframes flash{ 0%,100%{background:var(--paper);} 50%{background:#FFF0DC;} }
+
+  /* tables/lists */
+  .list-row{display:flex;gap:12px;align-items:center;border:1px solid var(--line);border-radius:14px;padding:10px 14px;margin-bottom:8px;background:var(--paper);}
+  .list-row img{width:44px;height:44px;border-radius:9px;object-fit:cover;flex-shrink:0;background:var(--citrus);}
+  .list-row .grow{flex:1;}
+  .list-row .grow b{font-size:0.9rem;color:var(--green);}
+  .list-row .grow span{display:block;font-size:0.78rem;color:var(--ink-soft);}
+  .card-form{background:var(--paper);border:1px solid var(--line);border-radius:16px;padding:20px;margin-top:16px;}
+  .row2{display:grid;grid-template-columns:1fr 1fr;gap:12px;}
+  @media (max-width:640px){ .row2{grid-template-columns:1fr;} #appScreen.active{flex-direction:column;} .sidebar{width:100%;flex-direction:row;overflow-x:auto;} .sidebar h2, .sidebar .logout{display:none;} main{padding:20px;} }
+</style>
+</head>
+<body>
+
+<div id="loginScreen">
+  <div class="login-box">
+    <h1>Painel da loja</h1>
+    <div class="field"><label>Usuário</label><input id="loginUser"></div>
+    <div class="field"><label>Senha</label><input id="loginPass" type="password"></div>
+    <button class="btn btn-dark" style="width:100%;" id="loginBtn">Entrar</button>
+    <p id="loginError" class="mono hidden" style="color:#E8467A;font-size:0.8rem;margin-top:10px;"></p>
+  </div>
+</div>
+
+<div id="appScreen">
+  <div class="sidebar">
+    <h2>🌿 Natural do Russo</h2>
+    <button class="nav-item active" data-page="dashboard">📊 Dashboard</button>
+    <button class="nav-item" data-page="pedidos">🧾 Pedidos</button>
+    <button class="nav-item" data-page="produtos">🥪 Produtos</button>
+    <button class="nav-item" data-page="categorias">🏷️ Categorias</button>
+    <button class="nav-item" data-page="frete">🚚 Frete</button>
+    <button class="nav-item" data-page="config">⚙️ Configurações</button>
+    <button class="nav-item logout" id="logoutBtn">Sair</button>
+  </div>
+
+  <main>
+    <div class="page active" data-page="dashboard">
+      <div class="page-head"><h1>Dashboard</h1></div>
+      <div class="stat-grid" id="statGrid"></div>
+      <p style="color:var(--ink-soft);font-size:0.88rem;">Atualiza automaticamente a cada 15 segundos.</p>
+    </div>
+
+    <div class="page" data-page="pedidos">
+      <div class="page-head"><h1>Pedidos</h1><span class="mono" style="font-size:0.8rem;color:var(--ink-soft);">Atualização automática — sem precisar recarregar</span></div>
+      <div id="ordersList"></div>
+    </div>
+
+    <div class="page" data-page="produtos">
+      <div class="page-head"><h1>Produtos</h1></div>
+      <div id="prodList"></div>
+      <div class="card-form">
+        <h3 id="prodFormTitle" style="color:var(--green);margin-bottom:14px;">Adicionar produto</h3>
+        <div class="row2">
+          <div class="field"><label>Nome</label><input id="pNome"></div>
+          <div class="field"><label>Preço (R$)</label><input id="pPreco" type="number" step="0.01"></div>
+        </div>
+        <div class="field"><label>Descrição</label><textarea id="pDesc" rows="2"></textarea></div>
+        <div class="row2">
+          <div class="field"><label>Categoria</label><select id="pCategoria"></select></div>
+          <div class="field"><label>Estoque (opcional)</label><input id="pEstoque" type="number"></div>
+        </div>
+        <div class="field">
+          <label style="display:flex;align-items:center;gap:8px;"><input type="checkbox" id="pDisponivel" style="width:auto;" checked> Disponível no cardápio</label>
+        </div>
+        <div class="field"><label>Foto</label><input type="file" accept="image/*" id="pFoto"><div id="pFotoPreview" style="margin-top:8px;"></div></div>
+        <div style="display:flex;gap:10px;">
+          <button class="btn btn-primary" id="saveProdBtn">Adicionar</button>
+          <button class="btn btn-ghost hidden" id="cancelProdBtn">Cancelar edição</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="page" data-page="categorias">
+      <div class="page-head"><h1>Categorias</h1></div>
+      <div id="catList"></div>
+      <div class="card-form">
+        <div class="row2">
+          <div class="field"><label>Nome da categoria</label><input id="catNome"></div>
+          <div class="field"><label>Ordem</label><input id="catOrdem" type="number" value="0"></div>
+        </div>
+        <button class="btn btn-primary" id="addCatBtn">Adicionar categoria</button>
+      </div>
+    </div>
+
+    <div class="page" data-page="frete">
+      <div class="page-head"><h1>Frete por bairro</h1></div>
+      <div id="freteList"></div>
+      <div class="card-form">
+        <div class="row2">
+          <div class="field"><label>Bairro</label><input id="freteBairro"></div>
+          <div class="field"><label>Valor (R$)</label><input id="freteValor" type="number" step="0.01"></div>
+        </div>
+        <button class="btn btn-primary" id="addFreteBtn">Salvar</button>
+        <div class="field" style="margin-top:16px;"><label>Taxa padrão (bairros fora da lista)</label><input id="fretePadrao" type="number" step="0.01"></div>
+        <button class="btn btn-dark" id="saveFretePadraoBtn">Salvar taxa padrão</button>
+      </div>
+    </div>
+
+    <div class="page" data-page="config">
+      <div class="page-head"><h1>Configurações</h1></div>
+      <div class="card-form">
+        <h3 style="color:var(--green);margin-bottom:14px;">Loja</h3>
+        <div class="field"><label>Nome da loja</label><input id="cfgNome"></div>
+        <div class="field"><label>Logo</label><input type="file" accept="image/*" id="cfgLogo"><div id="cfgLogoPreview" style="margin-top:8px;"></div></div>
+        <div class="field"><label>WhatsApp (com DDI, só números)</label><input id="cfgWpp"></div>
+        <div class="field"><label>Endereço</label><input id="cfgEndereco"></div>
+      </div>
+      <div class="card-form">
+        <h3 style="color:var(--green);margin-bottom:14px;">Pix</h3>
+        <div class="field"><label>Chave Pix</label><input id="cfgPixKey"></div>
+        <div class="row2">
+          <div class="field"><label>Nome do recebedor</label><input id="cfgPixName" maxlength="25"></div>
+          <div class="field"><label>Cidade</label><input id="cfgPixCity" maxlength="15"></div>
+        </div>
+      </div>
+      <div class="card-form">
+        <h3 style="color:var(--green);margin-bottom:14px;">Cartão (Mercado Pago)</h3>
+        <label style="display:flex;align-items:center;gap:8px;"><input type="checkbox" id="cfgMpEnabled" style="width:auto;"> Aceitar pagamento com cartão</label>
+      </div>
+      <button class="btn btn-dark" id="saveConfigBtn">Salvar configurações</button>
+    </div>
+  </main>
+</div>
+
+<script>
+(function(){
+  "use strict";
+  // ⚠️ Troque pela URL do backend publicado (veja o README).
+  const API_URL = "https://natural-do-russo-api.onrender.com";
+
+  let categorias = [];
+  let editingProductId = null;
+  let lastOrderIds = new Set();
+  let pollTimer = null;
+  let adminToken = localStorage.getItem('adminToken') || '';
+
+  function api(p){ return API_URL.replace(/\/$/, '') + p; }
+  function money(v){ return "R$ " + Number(v||0).toFixed(2).replace('.', ','); }
+  function escapeHtml(s){ const d=document.createElement('div'); d.textContent=s||''; return d.innerHTML; }
+
+  async function req(pathName, opts){
+    opts = opts || {};
+    opts.headers = Object.assign({}, opts.headers, adminToken ? { 'Authorization': 'Bearer ' + adminToken } : {});
+    const r = await fetch(api(pathName), opts);
+    if(r.status === 401){ showLogin(); throw new Error('não autenticado'); }
+    if(!r.ok){ const e = await r.json().catch(()=>({error:'Erro'})); throw new Error(e.error || 'Erro'); }
+    return r.status === 204 ? null : r.json();
+  }
+
+  function showLogin(){
+    document.getElementById('loginScreen').style.display = 'flex';
+    document.getElementById('appScreen').classList.remove('active');
+    if(pollTimer) clearInterval(pollTimer);
+  }
+  function showApp(){
+    document.getElementById('loginScreen').style.display = 'none';
+    document.getElementById('appScreen').classList.add('active');
+    initApp();
+  }
+
+  document.getElementById('loginBtn').addEventListener('click', async () => {
+    const usuario = document.getElementById('loginUser').value.trim();
+    const senha = document.getElementById('loginPass').value;
+    try{
+      const r = await fetch(api('/api/auth/login'), { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({ usuario, senha }) });
+      const data = await r.json();
+      if(!r.ok){ throw new Error(data.error); }
+      adminToken = data.token;
+      localStorage.setItem('adminToken', adminToken);
+      showApp();
+    }catch(e){
+      document.getElementById('loginError').textContent = e.message || 'Não foi possível entrar.';
+      document.getElementById('loginError').classList.remove('hidden');
+    }
+  });
+  document.getElementById('logoutBtn').addEventListener('click', async () => {
+    adminToken = '';
+    localStorage.removeItem('adminToken');
+    showLogin();
+  });
+
+  document.querySelectorAll('.nav-item[data-page]').forEach(btn => btn.addEventListener('click', () => {
+    document.querySelectorAll('.nav-item[data-page]').forEach(b=>b.classList.remove('active'));
+    document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+    btn.classList.add('active');
+    document.querySelector(`.page[data-page="${btn.dataset.page}"]`).classList.add('active');
+  }));
+
+  function initApp(){
+    loadDashboard();
+    loadOrders();
+    loadCategorias().then(loadProducts);
+    loadFrete();
+    loadConfig();
+    if(pollTimer) clearInterval(pollTimer);
+    pollTimer = setInterval(() => { loadDashboard(); loadOrders(); }, 15000);
+  }
+
+  /* ---------- Dashboard ---------- */
+  async function loadDashboard(){
+    try{
+      const r = await req('/api/pedidos/relatorios/resumo');
+      document.getElementById('statGrid').innerHTML = `
+        <div class="stat-card"><span>Pedidos hoje</span><b>${r.pedidosHoje}</b></div>
+        <div class="stat-card"><span>Faturamento hoje</span><b>${money(r.faturamentoHoje)}</b></div>
+        <div class="stat-card"><span>Aguardando pagamento</span><b>${r.pendentes}</b></div>
+        <div class="stat-card"><span>Em preparo</span><b>${r.emPreparo}</b></div>
+        <div class="stat-card"><span>Entregues hoje</span><b>${r.entreguesHoje}</b></div>`;
+    }catch(e){}
+  }
+
+  /* ---------- Pedidos ---------- */
+  const STATUS_LABEL = { aguardando_pagamento:'Aguardando pagamento', pago:'Pago', em_preparo:'Em preparo', pronto:'Pronto', saiu_para_entrega:'Saiu para entrega', entregue:'Entregue', cancelado:'Cancelado' };
+  async function loadOrders(){
+    try{
+      const pedidos = await req('/api/pedidos');
+      const isFirstLoad = lastOrderIds.size === 0;
+      const novos = pedidos.filter(p => !lastOrderIds.has(p.id));
+      if(!isFirstLoad && novos.length > 0) playNewOrderAlert();
+      lastOrderIds = new Set(pedidos.map(p => p.id));
+
+      document.getElementById('ordersList').innerHTML = pedidos.map(p => `
+        <div class="order-card ${novos.find(n=>n.id===p.id) && !isFirstLoad ? 'new-order-flash' : ''}">
+          <div class="order-top">
+            <div><b>${escapeHtml(p.cliente_nome||'Cliente')}</b> · ${escapeHtml(p.cliente_telefone||'')}<br>
+              <span class="mono" style="font-size:0.78rem;color:var(--ink-soft);">${new Date(p.criado_em).toLocaleString('pt-BR')}</span></div>
+            <span class="status-pill">${STATUS_LABEL[p.status]||p.status}</span>
+          </div>
+          <div class="order-items">${(p.itens||[]).map(i=>`${i.quantidade}x ${escapeHtml(i.nome)}`).join(', ')}</div>
+          <div style="display:flex;justify-content:space-between;align-items:center;">
+            <b class="mono">${money(p.total)}</b>
+            <select class="status-select" data-id="${p.id}">
+              ${Object.keys(STATUS_LABEL).map(s=>`<option value="${s}" ${s===p.status?'selected':''}>${STATUS_LABEL[s]}</option>`).join('')}
+            </select>
+          </div>
+        </div>`).join('') || '<p style="color:var(--ink-soft);">Nenhum pedido ainda.</p>';
+
+      document.querySelectorAll('.status-select').forEach(sel => sel.addEventListener('change', async () => {
+        try{ await req('/api/pedidos/' + sel.dataset.id + '/status', { method:'PUT', headers:{'Content-Type':'application/json'}, body: JSON.stringify({ status: sel.value }) }); loadDashboard(); }
+        catch(e){ alert('Não consegui atualizar o status.'); }
+      }));
+    }catch(e){}
+  }
+  function playNewOrderAlert(){
+    try{
+      const ctx = new (window.AudioContext || window.webkitAudioContext)();
+      const o = ctx.createOscillator(); const g = ctx.createGain();
+      o.connect(g); g.connect(ctx.destination);
+      o.frequency.value = 880; g.gain.value = 0.15;
+      o.start(); setTimeout(()=>{ o.stop(); }, 250);
+    }catch(e){}
+    if(document.title.indexOf('🔔') === -1) document.title = '🔔 Novo pedido! — Painel';
+    setTimeout(()=>{ document.title = 'Painel — Natural do Russo'; }, 6000);
+  }
+
+  /* ---------- Categorias ---------- */
+  async function loadCategorias(){
+    categorias = await req('/api/categorias');
+    document.getElementById('catList').innerHTML = categorias.map(c => `
+      <div class="list-row"><div class="grow"><b>${escapeHtml(c.nome)}</b></div>
+        <button class="btn btn-danger btn-small" data-delcat="${c.id}">Remover</button></div>`).join('') || '<p style="color:var(--ink-soft);">Nenhuma categoria.</p>';
+    document.getElementById('pCategoria').innerHTML = '<option value="">Sem categoria</option>' + categorias.map(c=>`<option value="${c.id}">${escapeHtml(c.nome)}</option>`).join('');
+    document.querySelectorAll('[data-delcat]').forEach(b => b.addEventListener('click', async () => { await req('/api/categorias/'+b.dataset.delcat, {method:'DELETE'}); loadCategorias().then(loadProducts); }));
+  }
+  document.getElementById('addCatBtn').addEventListener('click', async () => {
+    const nome = document.getElementById('catNome').value.trim();
+    if(!nome) return;
+    await req('/api/categorias', { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({ nome, ordem: Number(document.getElementById('catOrdem').value)||0 }) });
+    document.getElementById('catNome').value=''; document.getElementById('catOrdem').value='0';
+    loadCategorias().then(loadProducts);
+  });
+
+  /* ---------- Produtos ---------- */
+  async function loadProducts(){
+    const produtos = await req('/api/produtos/admin');
+    document.getElementById('prodList').innerHTML = produtos.map(p => `
+      <div class="list-row">
+        <img src="${p.imagem ? api('/uploads/produtos/'+p.imagem) : ''}" onerror="this.style.background='var(--citrus)'">
+        <div class="grow"><b>${escapeHtml(p.nome)} ${p.disponivel ? '' : '<span class=\"mono\" style=\"color:#E8467A;\">(oculto)</span>'}</b><span>${money(p.preco)}</span></div>
+        <button class="btn btn-ghost btn-small" data-editp="${p.id}">Editar</button>
+        <button class="btn btn-danger btn-small" data-delp="${p.id}">Remover</button>
+      </div>`).join('') || '<p style="color:var(--ink-soft);">Nenhum produto ainda.</p>';
+
+    document.querySelectorAll('[data-delp]').forEach(b => b.addEventListener('click', async () => { if(confirm('Remover este produto?')){ await req('/api/produtos/'+b.dataset.delp, {method:'DELETE'}); loadProducts(); } }));
+    document.querySelectorAll('[data-editp]').forEach(b => b.addEventListener('click', () => startEditProduct(produtos.find(p=>p.id==b.dataset.editp))));
+  }
+
+  function startEditProduct(p){
+    editingProductId = p.id;
+    document.getElementById('pNome').value = p.nome;
+    document.getElementById('pDesc').value = p.descricao || '';
+    document.getElementById('pPreco').value = p.preco;
+    document.getElementById('pCategoria').value = p.categoria_id || '';
+    document.getElementById('pEstoque').value = p.estoque || '';
+    document.getElementById('pDisponivel').checked = !!p.disponivel;
+    document.getElementById('pFotoPreview').innerHTML = p.imagem ? `<img src="${api('/uploads/produtos/'+p.imagem)}" style="width:60px;height:60px;border-radius:10px;object-fit:cover;">` : '';
+    document.getElementById('pFoto').value = '';
+    document.getElementById('prodFormTitle').textContent = 'Editando: ' + p.nome;
+    document.getElementById('saveProdBtn').textContent = 'Salvar alterações';
+    document.getElementById('cancelProdBtn').classList.remove('hidden');
+    document.querySelector('.nav-item[data-page="produtos"]').click();
+  }
+  function cancelEditProduct(){
+    editingProductId = null;
+    ['pNome','pDesc','pPreco','pEstoque'].forEach(id => document.getElementById(id).value = '');
+    document.getElementById('pCategoria').value = '';
+    document.getElementById('pDisponivel').checked = true;
+    document.getElementById('pFoto').value = '';
+    document.getElementById('pFotoPreview').innerHTML = '';
+    document.getElementById('prodFormTitle').textContent = 'Adicionar produto';
+    document.getElementById('saveProdBtn').textContent = 'Adicionar';
+    document.getElementById('cancelProdBtn').classList.add('hidden');
+  }
+  document.getElementById('cancelProdBtn').addEventListener('click', cancelEditProduct);
+  document.getElementById('pFoto').addEventListener('change', (e) => {
+    const f = e.target.files[0]; if(!f) return;
+    document.getElementById('pFotoPreview').innerHTML = `<img src="${URL.createObjectURL(f)}" style="width:60px;height:60px;border-radius:10px;object-fit:cover;">`;
+  });
+
+  document.getElementById('saveProdBtn').addEventListener('click', async () => {
+    const fd = new FormData();
+    fd.append('nome', document.getElementById('pNome').value.trim());
+    fd.append('descricao', document.getElementById('pDesc').value.trim());
+    fd.append('preco', document.getElementById('pPreco').value);
+    fd.append('categoria_id', document.getElementById('pCategoria').value);
+    fd.append('estoque', document.getElementById('pEstoque').value);
+    fd.append('disponivel', document.getElementById('pDisponivel').checked);
+    const file = document.getElementById('pFoto').files[0];
+    if(file) fd.append('imagem', file);
+
+    try{
+      if(editingProductId) await req('/api/produtos/'+editingProductId, { method:'PUT', body: fd });
+      else await req('/api/produtos', { method:'POST', body: fd });
+      cancelEditProduct();
+      loadProducts();
+    }catch(e){ alert(e.message || 'Erro ao salvar produto.'); }
+  });
+
+  /* ---------- Frete ---------- */
+  async function loadFrete(){
+    const lista = await req('/api/frete');
+    document.getElementById('freteList').innerHTML = lista.map(f => `
+      <div class="list-row"><div class="grow"><b>${escapeHtml(f.bairro)}</b><span>${money(f.valor)}</span></div>
+        <button class="btn btn-danger btn-small" data-delf="${f.id}">Remover</button></div>`).join('') || '<p style="color:var(--ink-soft);">Nenhum bairro cadastrado.</p>';
+    document.querySelectorAll('[data-delf]').forEach(b => b.addEventListener('click', async () => { await req('/api/frete/'+b.dataset.delf, {method:'DELETE'}); loadFrete(); }));
+    const cfg = await req('/api/config');
+    document.getElementById('fretePadrao').value = cfg.frete_padrao;
+  }
+  document.getElementById('addFreteBtn').addEventListener('click', async () => {
+    const bairro = document.getElementById('freteBairro').value.trim();
+    const valor = document.getElementById('freteValor').value;
+    if(!bairro || !valor) return;
+    await req('/api/frete', { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({ bairro, valor }) });
+    document.getElementById('freteBairro').value=''; document.getElementById('freteValor').value='';
+    loadFrete();
+  });
+  document.getElementById('saveFretePadraoBtn').addEventListener('click', async () => {
+    const fd = new FormData();
+    fd.append('frete_padrao', document.getElementById('fretePadrao').value);
+    await req('/api/config', { method:'PUT', body: fd });
+  });
+
+  /* ---------- Configurações ---------- */
+  async function loadConfig(){
+    const cfg = await req('/api/config');
+    document.getElementById('cfgNome').value = cfg.nome_loja || '';
+    document.getElementById('cfgWpp').value = cfg.whatsapp || '';
+    document.getElementById('cfgEndereco').value = cfg.endereco || '';
+    document.getElementById('cfgPixKey').value = cfg.pix_key || '';
+    document.getElementById('cfgPixName').value = cfg.pix_name || '';
+    document.getElementById('cfgPixCity').value = cfg.pix_city || '';
+    document.getElementById('cfgMpEnabled').checked = !!cfg.mp_enabled;
+    document.getElementById('cfgLogoPreview').innerHTML = cfg.logo ? `<img src="${api('/uploads/loja/'+cfg.logo)}" style="width:56px;height:56px;border-radius:12px;object-fit:cover;">` : '';
+  }
+  document.getElementById('cfgLogo').addEventListener('change', (e) => {
+    const f = e.target.files[0]; if(!f) return;
+    document.getElementById('cfgLogoPreview').innerHTML = `<img src="${URL.createObjectURL(f)}" style="width:56px;height:56px;border-radius:12px;object-fit:cover;">`;
+  });
+  document.getElementById('saveConfigBtn').addEventListener('click', async () => {
+    const fd = new FormData();
+    fd.append('nome_loja', document.getElementById('cfgNome').value.trim());
+    fd.append('whatsapp', document.getElementById('cfgWpp').value.trim().replace(/\D/g,''));
+    fd.append('endereco', document.getElementById('cfgEndereco').value.trim());
+    fd.append('pix_key', document.getElementById('cfgPixKey').value.trim());
+    fd.append('pix_name', document.getElementById('cfgPixName').value.trim());
+    fd.append('pix_city', document.getElementById('cfgPixCity').value.trim());
+    fd.append('mp_enabled', document.getElementById('cfgMpEnabled').checked);
+    const file = document.getElementById('cfgLogo').files[0];
+    if(file) fd.append('logo', file);
+    try{ await req('/api/config', { method:'PUT', body: fd }); alert('Configurações salvas.'); }
+    catch(e){ alert('Erro ao salvar.'); }
+  });
+
+  // Verifica se já existe sessão válida ao abrir a página
+  (async () => {
+    if(!API_URL){ document.getElementById('loginError').textContent = 'Configure a API_URL no topo do arquivo antes de usar.'; document.getElementById('loginError').classList.remove('hidden'); return; }
+    try{ const r = await fetch(api('/api/auth/me'), { headers: adminToken ? { 'Authorization': 'Bearer ' + adminToken } : {} }); const d = await r.json(); if(d.logged) showApp(); }catch(e){}
+  })();
+})();
+</script>
+</body>
+</html>
